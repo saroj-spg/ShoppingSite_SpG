@@ -13,7 +13,7 @@ export const getFeatureImages = createAsyncThunk(
     if (!response.ok) {
       throw new Error("Failed to fetch feature images");
     }
-    return await response.json(); // Expecting { data: [...] }
+    return await response.json(); 
   }
 );
 
@@ -53,7 +53,7 @@ const commonFeatureSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // GET feature images
+    
       .addCase(getFeatureImages.pending, (state) => {
         state.isLoading = true;
         state.error = null;

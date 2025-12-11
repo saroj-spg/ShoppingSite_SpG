@@ -35,7 +35,7 @@ const AdminOrderDetailsView = ({ orderDetails, onClose }) => {
         autoClose: 2000,
       });
       dispatch(getAllOrdersForAdmin());
-      // Close the dialog after update
+      
       if (onClose) onClose();
     }
   };

@@ -8,6 +8,9 @@ export const addToCart = async (req, res) => {
       return res.status(400).json({ success: false, message: "Missing required fields" });
     }
 
+    const product = await Product.findById(productId);
+    if (!product) return res.status(404).json({ success: false, message: "Product not found" });
+
     let cart = await Cart.findOne({ userId });
 
     if (!cart) {
@@ -33,17 +36,10 @@ export const addToCart = async (req, res) => {
 export const fetchCartItems = async (req, res) => {
   try {
     const { userId } = req.params;
-    if (!userId) {
-      return res.status(400).json({ success: false, message: "UserId required" });
-    }
+    if (!userId) return res.status(400).json({ success: false, message: "UserId required" });
 
     const cart = await Cart.findOne({ userId }).populate('items.productId');
-
-    if (!cart) {
-      return res.status(200).json({ success: true, data: { items: [] } });
-    }
-
-    return res.status(200).json({ success: true, data: cart });
+    return res.status(200).json({ success: true, data: cart || { items: [] } });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -57,18 +53,14 @@ export const updateCartItemQty = async (req, res) => {
     }
 
     const cart = await Cart.findOne({ userId });
-    if (!cart) {
-      return res.status(404).json({ success: false, message: "Cart not found" });
-    }
+    if (!cart) return res.status(404).json({ success: false, message: "Cart not found" });
 
     const itemIndex = cart.items.findIndex(item => item.productId.toString() === productId);
-    if (itemIndex === -1) {
-      return res.status(404).json({ success: false, message: "Product not in cart" });
-    }
+    if (itemIndex === -1) return res.status(404).json({ success: false, message: "Product not in cart" });
 
     cart.items[itemIndex].quantity = quantity;
-
     await cart.save();
+
     return res.status(200).json({ success: true, message: "Cart updated", data: cart });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -78,17 +70,12 @@ export const updateCartItemQty = async (req, res) => {
 export const deleteCartItem = async (req, res) => {
   try {
     const { userId, productId } = req.params;
-    if (!userId || !productId) {
-      return res.status(400).json({ success: false, message: "Missing required parameters" });
-    }
+    if (!userId || !productId) return res.status(400).json({ success: false, message: "Missing required parameters" });
 
     const cart = await Cart.findOne({ userId });
-    if (!cart) {
-      return res.status(404).json({ success: false, message: "Cart not found" });
-    }
+    if (!cart) return res.status(404).json({ success: false, message: "Cart not found" });
 
     cart.items = cart.items.filter(item => item.productId.toString() !== productId);
-
     await cart.save();
 
     return res.status(200).json({ success: true, message: "Item deleted", data: cart });
@@ -97,19 +84,13 @@ export const deleteCartItem = async (req, res) => {
   }
 };
 
-
-
 export const clearCartByUser = async (req, res) => {
   try {
     const { userId } = req.params;
-    if (!userId) {
-      return res.status(400).json({ success: false, message: "UserId required" });
-    }
+    if (!userId) return res.status(400).json({ success: false, message: "UserId required" });
 
     const cart = await Cart.findOne({ userId });
-    if (!cart) {
-      return res.status(200).json({ success: true, message: "Cart already empty" });
-    }
+    if (!cart) return res.status(200).json({ success: true, message: "Cart already empty" });
 
     cart.items = [];
     await cart.save();

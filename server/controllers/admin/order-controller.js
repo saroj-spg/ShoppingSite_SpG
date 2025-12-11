@@ -3,7 +3,7 @@ import Orders from "../../models/Orders.js";
 const getAllOrdersForAdmin = async (req, res) => {
   try {
     const orders = await Orders.find()
-      .populate("userId", "fullName email")
+      .populate("userId", "username")
       .sort({ orderDate: -1 });
 
     if (!orders.length) {
@@ -33,7 +33,7 @@ const getOrderDetailsForAdmin = async (req, res) => {
   try {
     const { id: orderId } = req.params;
 
-    const order = await Orders.findById(orderId).populate("userId", "fullName email");
+    const order = await Orders.findById(orderId).populate("userId", "username");
 
     if (!order) {
       return res.status(404).json({

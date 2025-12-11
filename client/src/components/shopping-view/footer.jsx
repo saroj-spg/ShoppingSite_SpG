@@ -15,7 +15,7 @@ const ShoppingFooter = () => {
   return (
     <footer className="bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white pt-10">
       <div className="max-w-7xl mx-auto px-6 md:px-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 pb-10">
-        {/* Logo + About */}
+        
         <div>
           <Link to="/shop/home" className="flex items-center gap-3 mb-4">
             <img src={logo} alt="Logo" className="h-14 w-14" />
@@ -28,7 +28,7 @@ const ShoppingFooter = () => {
           </p>
         </div>
 
-        {/* Quick Links */}
+        
         <div>
           <h4 className="text-lg font-semibold mb-3">Quick Links</h4>
           <ul className="space-y-2 text-sm">

@@ -1,5 +1,7 @@
+
 import mongoose from "mongoose";
 import Order from "../../models/Orders.js";
+import Product from "../../models/products.js";
 import { generateEsewaFormHTML, verifyEsewaSignature } from "../../utils/esewa.js";
 import { initiateKhaltiPayment } from "../../utils/khalti.js";
 
@@ -19,6 +21,13 @@ export const createOrder = async (req, res) => {
       return res.status(400).json({ success: false, message: "Missing or invalid required fields" });
     }
 
+    for (const item of cartItems) {
+      const product = await Product.findById(item.productId);
+      if (!product) return res.status(404).json({ success: false, message: "Product not found" });
+      if (product.totalStock < item.quantity)
+        return res.status(400).json({ success: false, message: `${product.title} has only ${product.totalStock} left` });
+    }
+
     const method = paymentMethod.toLowerCase();
     const orderStatus = method === "cod" ? "Confirmed" : "Processing";
     const paymentStatus = method === "cod" ? "paid" : "pending";
@@ -36,22 +45,24 @@ export const createOrder = async (req, res) => {
     await pendingOrder.save();
 
     if (method === "cod") {
+      for (const item of cartItems) {
+        await Product.findByIdAndUpdate(item.productId, { $inc: { totalStock: -item.quantity } });
+      }
       return res.status(201).json({ success: true, orderId: pendingOrder._id });
     }
 
-  if (method === "esewa") {
-  const formHTML = generateEsewaFormHTML({
-    amount: totalAmount,
-    orderId: pendingOrder._id.toString(),
-    successUrl: `${process.env.SERVER_URL}/api/shop/orders/esewa/success?orderId=${pendingOrder._id}`,
-    failureUrl: `${process.env.SERVER_URL}/api/shop/orders/esewa/failure?orderId=${pendingOrder._id}`,
-  });
-  if (!formHTML) {
-    return res.status(500).json({ success: false, message: "Failed to generate eSewa payment form" });
-  }           
+    if (method === "esewa") {
+      const formHTML = generateEsewaFormHTML({
+        amount: totalAmount,
+        orderId: pendingOrder._id.toString(),
+        successUrl: `${process.env.SERVER_URL}/api/shop/orders/esewa/success?orderId=${pendingOrder._id}`,
+        failureUrl: `${process.env.SERVER_URL}/api/shop/orders/esewa/failure?orderId=${pendingOrder._id}`,
+      });
+      if (!formHTML) {
+        return res.status(500).json({ success: false, message: "Failed to generate eSewa payment form" });
+      }
       return res.status(201).json({ success: true, formHTML });
-}
-
+    }
 
     if (method === "khalti") {
       const paymentUrl = await initiateKhaltiPayment({
@@ -75,24 +86,21 @@ export const createOrder = async (req, res) => {
 
 export const esewaSuccess = async (req, res) => {
   try {
-    const { orderId, amt, pid, rid, scd, sig } = req.query;
+    const { orderId, amt, pid, rid } = req.query;
 
-    if (!mongoose.Types.ObjectId.isValid(orderId)) {
-      throw new Error("Invalid order ID");
-    }
+    if (!mongoose.Types.ObjectId.isValid(orderId)) throw new Error("Invalid order ID");
 
     const order = await Order.findById(orderId);
     if (!order) throw new Error("Order not found");
 
     const secretKey = process.env.ESEWA_SECRET_KEY;
-
     const isValid = verifyEsewaSignature(req.query, secretKey);
-    if (!isValid) {
-      throw new Error("Invalid eSewa signature");
-    }
+    if (!isValid) throw new Error("Invalid eSewa signature");
 
-    if (Number(amt) !== order.totalAmount) {
-      throw new Error("Mismatch between paid amount and order amount");
+    if (Number(amt) !== order.totalAmount) throw new Error("Mismatch between paid amount and order amount");
+
+    for (const item of order.cartItems) {
+      await Product.findByIdAndUpdate(item.productId, { $inc: { totalStock: -item.quantity } });
     }
 
     order.orderStatus = "Confirmed";
@@ -105,9 +113,7 @@ export const esewaSuccess = async (req, res) => {
 
     await order.save();
 
-    res.redirect(
-      `${process.env.CLIENT_URL}/shop/payment-success?orderId=${order._id}&amount=${order.totalAmount}&method=esewa`
-    );
+    res.redirect(`${process.env.CLIENT_URL}/shop/payment-success?orderId=${order._id}&amount=${order.totalAmount}&method=esewa`);
   } catch (error) {
     console.error("eSewa success error:", error);
     res.redirect(`${process.env.CLIENT_URL}/shop/payment-failure`);
@@ -127,6 +133,10 @@ export const khaltiSuccess = async (req, res) => {
     const order = await Order.findById(orderId);
     if (!order) throw new Error("Order not found");
 
+    for (const item of order.cartItems) {
+      await Product.findByIdAndUpdate(item.productId, { $inc: { totalStock: -item.quantity } });
+    }
+
     order.orderStatus = "Confirmed";
     order.paymentStatus = "paid";
     order.paymentInfo = {
@@ -137,9 +147,7 @@ export const khaltiSuccess = async (req, res) => {
 
     await order.save();
 
-    res.redirect(
-      `${process.env.CLIENT_URL}/shop/payment-success?orderId=${order._id}&amount=${order.totalAmount}&method=khalti`
-    );
+    res.redirect(`${process.env.CLIENT_URL}/shop/payment-success?orderId=${order._id}&amount=${order.totalAmount}&method=khalti`);
   } catch (error) {
     console.error("Khalti success error:", error);
     res.redirect(`${process.env.CLIENT_URL}/shop/payment-failure`);

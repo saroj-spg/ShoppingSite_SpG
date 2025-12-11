@@ -16,11 +16,12 @@ const AdminUserManagement = () => {
     dispatch(fetchAllUsers());
   }, [dispatch]);
 
-  const handleDelete = (userId) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      dispatch(deleteUser(userId));
-    }
-  };
+ const handleDelete = (userId) => {
+  if (window.confirm('Are you sure you want to delete this user?')) {
+    dispatch(deleteUser(userId));
+  }
+};
+
 
   const openViewDialog = (user) => {
     setViewUserData(user);
@@ -33,7 +34,7 @@ const AdminUserManagement = () => {
   };
 
   const openEditDialog = (user) => {
-    // IMPORTANT: make sure user._id exists
+  
     setEditUserData({ ...user });
     setIsEditOpen(true);
   };
@@ -51,15 +52,17 @@ const AdminUserManagement = () => {
     }));
   };
 
-  const handleEditSubmit = (e) => {
-    e.preventDefault();
-    if (!editUserData?._id) {
-      console.error('Cannot update user: _id is undefined');
-      return;
-    }
-    dispatch(updateUser(editUserData));
-    closeEditDialog();
-  };
+ const handleEditSubmit = (e) => {
+  e.preventDefault();
+  if (!editUserData?._id) {
+    console.error('Cannot update user: _id is undefined');
+    return;
+  }
+  
+  dispatch(updateUser({ userId: editUserData._id, updateData: editUserData }));
+  closeEditDialog();
+};
+
 
   return (
     <div className="p-6">

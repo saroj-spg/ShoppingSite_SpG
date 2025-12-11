@@ -32,7 +32,8 @@ import NotFound from './pages/not-found';
 import UnauthPage from './pages/unauth-page';
 import PaymentFailurePage from './components/shopping-view/payment-failure';
 import PaymentSuccessPage from './components/shopping-view/payment-success';
-
+import 'react-toastify/dist/ReactToastify.css';
+import ForgotPassword from './pages/auth/forgot-password';
 
 const App = () => {
   const dispatch = useDispatch();
@@ -66,6 +67,7 @@ const App = () => {
       >
         <Route path="login" element={<AuthLogin />} />
         <Route path="register" element={<AuthRegister />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
       </Route>
 
       {/* Admin Routes */}

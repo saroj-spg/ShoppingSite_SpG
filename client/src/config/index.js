@@ -24,6 +24,13 @@ export const registerFormControls = [
     type: 'password',
          
   },
+  {
+    name: 'confirmPassword',
+    label: 'Confirm Password',
+    placeholder: 'Re-enter your Password',
+    componentType: 'input',
+    type: 'password',
+  }
 ];
 
 export const loginFormControls = [

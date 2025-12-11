@@ -14,6 +14,7 @@ import commonFeatureRouter from './routes/common/feature-routes.js';
 import adminUserRoutes from './routes/admin/user-routes.js';
 import adminContactRouter from './routes/admin/contact-routes.js';
 import shopReviewRouter from './routes/shop/review-routes.js';
+import esewaRoutes from './routes/esewa/esewa-routes.js';
 import express from 'express';
 import dotenv from 'dotenv';
 import session from 'express-session';
@@ -21,10 +22,10 @@ import session from 'express-session';
 dotenv.config();
 const app = express();
 
-// MongoDB connection URI
+
 const MONGO_URI = 'mongodb+srv://Saurav:SpG1@cluster0.y2yvmuh.mongodb.net/ecom?retryWrites=true&w=majority&appName=Cluster0';
 
-// Connect to MongoDB
+
 mongoose.connect(MONGO_URI)
   .then(() => {
     console.log('Connected to MongoDB');
@@ -65,6 +66,8 @@ app.use('/api/shop/orders',shopOrderRouter);
 app.use('/api/admin/users',adminUserRoutes);
 app.use('/api/admin/contacts',adminContactRouter);
 app.use('/api/shop/reviews', shopReviewRouter);
+
+app.use('/api/payment', esewaRoutes);
 
 
 

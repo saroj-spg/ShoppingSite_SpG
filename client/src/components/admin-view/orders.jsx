@@ -30,7 +30,7 @@ const AdminOrderView = () => {
     dispatch(getAllOrdersForAdmin());
   }, [dispatch]);
 
-  // Only open dialog when explicitly requested
+  
   const handleViewDetailsClick = (id) => {
     dispatch(getOrderDetailsForAdmin(id));
     setOpenDetailsDialog(true);

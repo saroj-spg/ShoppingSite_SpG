@@ -63,7 +63,7 @@ function MenuItems({ isAuthenticated }) {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Filter out the "search" menu item and handle auth menu items
+
   const filteredMenuItems = shoppingViewHeaderMenuItems.filter((item) => {
     if (item.id === "search") return false;
     if (isAuthenticated && (item.id === "login" || item.id === "signup")) {
@@ -72,7 +72,6 @@ function MenuItems({ isAuthenticated }) {
     return true;
   });
 
-  // Find the index of the "contact" menu item to insert search bar after it
   const contactIndex = filteredMenuItems.findIndex(item => item.id === "contact");
 
   return (
@@ -85,7 +84,7 @@ function MenuItems({ isAuthenticated }) {
                 if (menuItem.submenu?.length > 0) {
                   setOpenCategory(prev => (prev === menuItem.id ? null : menuItem.id));
                 } else {
-                  // Clear old filters and set new filters for category/search
+                 
                   sessionStorage.removeItem("filters");
                   const currentFilter =
                     !["home", "listing", "category", "contact", "about"].includes(menuItem.id)
@@ -142,7 +141,7 @@ function MenuItems({ isAuthenticated }) {
               </div>
             )}
           </div>
-          {/* Insert the search bar right after the contact menu item */}
+   
           {idx === contactIndex && (
             <div className="flex items-center">
               <HeaderSearchBar />
@@ -161,7 +160,6 @@ function HeaderRightContent() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // Fetch cart items on user login and clear on logout
   useEffect(() => {
     if (user?.id) {
       dispatch(fetchCartItems(user.id));
@@ -170,7 +168,7 @@ function HeaderRightContent() {
     }
   }, [dispatch, user?.id]);
 
-  // Clear cart on payment success page
+
   useEffect(() => {
     if (window.location.pathname.startsWith("/payment-success")) {
       dispatch(clearCart());
@@ -265,9 +263,9 @@ const ShoppingHeader = () => {
           </span>
         </Link>
 
-        {/* Search Bar */}
+
         <div className="hidden lg:flex items-center">
-          {/* The search bar is also placed after the contact menu item in MenuItems */}
+   
         </div>
 
         <Sheet>

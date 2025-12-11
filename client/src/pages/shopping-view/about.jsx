@@ -285,7 +285,7 @@ const ShoppingAbout = () => {
               {expanded ? 'Show Less' : 'Read More'}
             </button>
             <button
-              onClick={() => window.open(blogs[currentBlog].link, '_blank')}
+           
               className="bg-indigo-600 hover:bg-indigo-700 rounded-md px-6 py-3 text-white font-semibold"
             >
               Shop Now
